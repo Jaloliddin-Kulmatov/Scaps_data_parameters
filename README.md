@@ -4,9 +4,9 @@ A web tool that parses **SCAPS-1D `.iv` output files** and exports all simulatio
 
 ![Python](https://img.shields.io/badge/Python-3.9%2B-blue) ![FastAPI](https://img.shields.io/badge/FastAPI-0.115-green) [![Vercel](https://img.shields.io/badge/Deployed-Vercel-black)](https://scaps-data-extract-9yx3.vercel.app/)
 
-**Live:** [https://scaps-data-extract-9yx3.vercel.app/](https://scaps-data-extract-9yx3.vercel.app/)
+**Live:** [[https://scaps-data-extract-9yx3.vercel.app/](https://scaps-data-extract-9yx3.vercel.app/)
 
----
+---](https://scaps-data-1b9a.vercel.app/)
 
 ## What it does
 
