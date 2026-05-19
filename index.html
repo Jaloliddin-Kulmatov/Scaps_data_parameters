@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SCAPS IV Extractor</title>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -28,28 +29,11 @@
       max-width: 560px;
     }
 
-    .logo {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 6px;
-    }
-
+    .logo { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
     .logo svg { flex-shrink: 0; }
+    h1 { font-size: 22px; font-weight: 700; color: #1a202c; }
+    .subtitle { font-size: 13px; color: #718096; margin-bottom: 28px; }
 
-    h1 {
-      font-size: 22px;
-      font-weight: 700;
-      color: #1a202c;
-    }
-
-    .subtitle {
-      font-size: 13px;
-      color: #718096;
-      margin-bottom: 28px;
-    }
-
-    /* Drop zone */
     .drop-zone {
       border: 2px dashed #cbd5e0;
       border-radius: 12px;
@@ -59,161 +43,67 @@
       transition: border-color .2s, background .2s;
       position: relative;
     }
-
-    .drop-zone:hover,
-    .drop-zone.drag-over {
+    .drop-zone:hover, .drop-zone.drag-over {
       border-color: #3b82f6;
       background: #eff6ff;
     }
-
     .drop-zone input[type="file"] {
-      position: absolute;
-      inset: 0;
-      opacity: 0;
-      cursor: pointer;
-      width: 100%;
-      height: 100%;
+      position: absolute; inset: 0; opacity: 0;
+      cursor: pointer; width: 100%; height: 100%;
     }
-
     .drop-icon {
-      width: 48px;
-      height: 48px;
-      margin: 0 auto 12px;
-      background: #eff6ff;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      width: 48px; height: 48px; margin: 0 auto 12px;
+      background: #eff6ff; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
     }
+    .drop-title { font-size: 15px; font-weight: 600; color: #2d3748; margin-bottom: 4px; }
+    .drop-hint  { font-size: 13px; color: #a0aec0; }
+    .drop-hint span { color: #3b82f6; font-weight: 500; }
 
-    .drop-title {
-      font-size: 15px;
-      font-weight: 600;
-      color: #2d3748;
-      margin-bottom: 4px;
-    }
-
-    .drop-hint {
-      font-size: 13px;
-      color: #a0aec0;
-    }
-
-    .drop-hint span {
-      color: #3b82f6;
-      font-weight: 500;
-    }
-
-    /* File list */
-    .file-list {
-      margin-top: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
+    .file-list { margin-top: 16px; display: flex; flex-direction: column; gap: 8px; }
     .file-item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      background: #f7fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-size: 13px;
+      display: flex; align-items: center; gap: 10px;
+      background: #f7fafc; border: 1px solid #e2e8f0;
+      border-radius: 8px; padding: 10px 12px; font-size: 13px;
     }
-
     .file-item .file-name {
-      flex: 1;
-      font-weight: 500;
-      color: #2d3748;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      flex: 1; font-weight: 500; color: #2d3748;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-
-    .file-item .file-size {
-      color: #a0aec0;
-      flex-shrink: 0;
-    }
-
+    .file-item .file-size { color: #a0aec0; flex-shrink: 0; }
     .file-item .remove-btn {
-      background: none;
-      border: none;
-      cursor: pointer;
-      color: #cbd5e0;
-      padding: 2px;
-      border-radius: 4px;
-      display: flex;
-      align-items: center;
-      transition: color .15s;
+      background: none; border: none; cursor: pointer;
+      color: #cbd5e0; padding: 2px; border-radius: 4px;
+      display: flex; align-items: center; transition: color .15s;
     }
-
     .file-item .remove-btn:hover { color: #e53e3e; }
 
-    /* Button */
     .btn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      width: 100%;
-      margin-top: 20px;
-      padding: 13px;
-      background: #1d4ed8;
-      color: #fff;
-      border: none;
-      border-radius: 10px;
-      font-size: 15px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background .2s, opacity .2s;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      width: 100%; margin-top: 20px; padding: 13px;
+      background: #1d4ed8; color: #fff; border: none;
+      border-radius: 10px; font-size: 15px; font-weight: 600;
+      cursor: pointer; transition: background .2s, opacity .2s;
     }
-
     .btn:hover:not(:disabled) { background: #1e40af; }
     .btn:disabled { opacity: .55; cursor: not-allowed; }
 
-    /* Spinner */
     .spinner {
-      width: 18px;
-      height: 18px;
+      width: 18px; height: 18px;
       border: 2px solid rgba(255,255,255,.35);
-      border-top-color: #fff;
-      border-radius: 50%;
+      border-top-color: #fff; border-radius: 50%;
       animation: spin .7s linear infinite;
     }
-
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    /* Status */
     .status {
-      margin-top: 14px;
-      padding: 12px 14px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 500;
-      display: none;
+      margin-top: 14px; padding: 12px 14px;
+      border-radius: 8px; font-size: 13px; font-weight: 500; display: none;
     }
+    .status.error   { background:#fff5f5; color:#c53030; border:1px solid #fed7d7; display:block; }
+    .status.success { background:#f0fff4; color:#276749; border:1px solid #c6f6d5; display:block; }
 
-    .status.error {
-      background: #fff5f5;
-      color: #c53030;
-      border: 1px solid #fed7d7;
-      display: block;
-    }
-
-    .status.success {
-      background: #f0fff4;
-      color: #276749;
-      border: 1px solid #c6f6d5;
-      display: block;
-    }
-
-    footer {
-      margin-top: 24px;
-      font-size: 12px;
-      color: #a0aec0;
-      text-align: center;
-    }
+    footer { margin-top: 24px; font-size: 12px; color: #a0aec0; text-align: center; }
   </style>
 </head>
 <body>
@@ -233,8 +123,7 @@
     <div class="drop-icon">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-        <polyline points="17 8 12 3 7 8"/>
-        <line x1="12" y1="3" x2="12" y2="15"/>
+        <polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
       </svg>
     </div>
     <p class="drop-title">Drop files here</p>
@@ -247,8 +136,7 @@
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
       <polyline points="14 2 14 8 20 8"/>
-      <line x1="16" y1="13" x2="8" y2="13"/>
-      <line x1="16" y1="17" x2="8" y2="17"/>
+      <line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
       <polyline points="10 9 9 9 8 9"/>
     </svg>
     Convert to Excel
@@ -257,146 +145,311 @@
   <div class="status" id="status"></div>
 </div>
 
-<footer>Powered by SCAPS 3.3.12 parser &nbsp;·&nbsp; Results are processed server-side and never stored</footer>
+<footer>Processed entirely in your browser — files are never uploaded or stored</footer>
 
 <script>
-  const dropZone   = document.getElementById('dropZone');
-  const fileInput  = document.getElementById('fileInput');
-  const fileList   = document.getElementById('fileList');
-  const convertBtn = document.getElementById('convertBtn');
-  const statusEl   = document.getElementById('status');
+// ─────────────────────────────────────────────
+//  SCAPS Parser (JavaScript port)
+// ─────────────────────────────────────────────
 
-  let selectedFiles = [];
+const PARAM_MAP = {
+  "voc":   ["Voc",  "V"],
+  "jsc":   ["Jsc",  "mA/cm²"],
+  "j_sc":  ["Jsc",  "mA/cm²"],
+  "ff":    ["FF",   "%"],
+  "eta":   ["PCE",  "%"],
+  "v_mpp": ["Vmpp", "V"],
+  "vmpp":  ["Vmpp", "V"],
+  "j_mpp": ["Jmpp", "mA/cm²"],
+  "jmpp":  ["Jmpp", "mA/cm²"],
+};
 
-  function formatBytes(b) {
-    if (b < 1024) return b + ' B';
-    if (b < 1024 * 1024) return (b / 1024).toFixed(1) + ' KB';
-    return (b / 1024 / 1024).toFixed(1) + ' MB';
+const CANONICAL_ORDER = ["Voc", "Jsc", "FF", "PCE", "Vmpp", "Jmpp"];
+const EXTRA_RE = /^(.+?)\s*\[([^\]]+)\]\s*:\s*([\d.eE+\-]+)/;
+
+function parseIvText(filename, text) {
+  const lines = text.split(/\r?\n/);
+
+  // Find block starts
+  let blockStarts = [];
+  for (let i = 0; i < lines.length; i++) {
+    const s = lines[i].trim();
+    if (/^SCAPS\s+\d+/.test(s) || /^Single shot simulation/.test(s))
+      blockStarts.push(i);
   }
 
-  function renderFiles() {
-    fileList.innerHTML = '';
-    selectedFiles.forEach((f, i) => {
-      const item = document.createElement('div');
-      item.className = 'file-item';
-      item.innerHTML = `
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-          <polyline points="14 2 14 8 20 8"/>
-        </svg>
-        <span class="file-name">${f.name}</span>
-        <span class="file-size">${formatBytes(f.size)}</span>
-        <button class="remove-btn" data-idx="${i}" title="Remove">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
-            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-          </svg>
-        </button>`;
-      fileList.appendChild(item);
-    });
+  // Remove adjacent headers
+  let filtered = blockStarts.length ? [blockStarts[0]] : [0];
+  for (let i = 1; i < blockStarts.length; i++)
+    if (blockStarts[i] - filtered[filtered.length - 1] > 5)
+      filtered.push(blockStarts[i]);
+  if (filtered[0] !== 0) filtered.unshift(0);
 
-    fileList.querySelectorAll('.remove-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        selectedFiles.splice(Number(btn.dataset.idx), 1);
-        renderFiles();
-        updateBtn();
-      });
-    });
+  const results = [];
+  for (let i = 0; i < filtered.length; i++) {
+    const block = lines.slice(filtered[i], i + 1 < filtered.length ? filtered[i + 1] : lines.length);
+    const sim = parseBlock(filename, block, results.length + 1);
+    if (sim) results.push(sim);
   }
-
-  function updateBtn() {
-    convertBtn.disabled = selectedFiles.length === 0;
-    clearStatus();
+  if (!results.length) {
+    const sim = parseBlock(filename, lines, 1);
+    if (sim) results.push(sim);
   }
+  return results;
+}
 
-  function addFiles(newFiles) {
-    const existing = new Set(selectedFiles.map(f => f.name + f.size));
-    for (const f of newFiles) {
-      if (!existing.has(f.name + f.size)) selectedFiles.push(f);
+function parseBlock(filename, lines, defaultNum) {
+  const result = { filename, simNum: defaultNum, tempK: null, params: {} };
+  let state = "header";
+
+  for (const line of lines) {
+    const s = line.trim();
+
+    let m = s.match(/^Single shot simulation\s*#\s*(\d+)/i);
+    if (m) { result.simNum = parseInt(m[1]); continue; }
+
+    m = line.match(/^Temperature\t\s*([\d.eE+\-]+)\s*\tK/);
+    if (m) { result.tempK = parseFloat(m[1]); continue; }
+
+    if (s.includes("v(V)") && state === "header") { state = "iv_data"; continue; }
+
+    if (state === "iv_data") {
+      if (s.toLowerCase().includes("solar cell param")) state = "params";
+      continue;
     }
-    renderFiles();
-    updateBtn();
-  }
 
-  function clearStatus() {
-    statusEl.className = 'status';
-    statusEl.textContent = '';
-  }
-
-  function showError(msg) {
-    statusEl.className = 'status error';
-    statusEl.textContent = msg;
-  }
-
-  function showSuccess(msg) {
-    statusEl.className = 'status success';
-    statusEl.textContent = msg;
-  }
-
-  // Drag & drop
-  dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
-  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
-  dropZone.addEventListener('drop', e => {
-    e.preventDefault();
-    dropZone.classList.remove('drag-over');
-    addFiles([...e.dataTransfer.files]);
-  });
-
-  fileInput.addEventListener('change', () => {
-    addFiles([...fileInput.files]);
-    fileInput.value = '';
-  });
-
-  // Convert
-  convertBtn.addEventListener('click', async () => {
-    if (!selectedFiles.length) return;
-    clearStatus();
-
-    convertBtn.disabled = true;
-    convertBtn.innerHTML = '<div class="spinner"></div> Processing…';
-
-    try {
-      const form = new FormData();
-      selectedFiles.forEach(f => form.append('files', f));
-
-      // localhost (any port) or file:// → local uvicorn; otherwise → Vercel path
-      const h = window.location.hostname;
-      const isLocal = !h || h === 'localhost' || h === '127.0.0.1';
-      const apiUrl = isLocal ? 'http://localhost:8000/' : '/api/process';
-      const res = await fetch(apiUrl, { method: 'POST', body: form });
-
-      if (!res.ok) {
-        let detail = 'Server error. Please try again.';
-        try { const j = await res.json(); detail = j.detail || detail; } catch {}
-        showError(detail);
-        return;
+    if (state === "params" && line.includes("\t")) {
+      const parts = line.split("\t");
+      if (parts.length >= 2) {
+        const rawName = parts[0].trim().replace(/=\s*$/, "").trim();
+        const rawVal  = parts[1].trim();
+        const rawUnit = parts.length > 2 ? parts[2].trim() : "";
+        storeParam(result.params, rawName, rawUnit, rawVal);
       }
-
-      const blob = await res.blob();
-      const url  = URL.createObjectURL(blob);
-      const a    = document.createElement('a');
-      const disp = res.headers.get('Content-Disposition') || '';
-      const match = disp.match(/filename="?([^"]+)"?/);
-      a.download = match ? match[1] : 'scaps_results.xlsx';
-      a.href = url;
-      a.click();
-      URL.revokeObjectURL(url);
-
-      showSuccess(`Done! ${selectedFiles.length} file(s) processed — Excel file downloaded.`);
-    } catch (err) {
-      showError('Network error: ' + err.message);
-    } finally {
-      convertBtn.disabled = false;
-      convertBtn.innerHTML = `
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-          <polyline points="14 2 14 8 20 8"/>
-          <line x1="16" y1="13" x2="8" y2="13"/>
-          <line x1="16" y1="17" x2="8" y2="17"/>
-          <polyline points="10 9 9 9 8 9"/>
-        </svg>
-        Convert to Excel`;
     }
+  }
+
+  // Second pass: all colon-separated "name[unit]: value" params
+  for (const line of lines) {
+    const m = line.trim().match(EXTRA_RE);
+    if (!m) continue;
+    const name = m[1].trim();
+    const unit = m[2].trim();
+    const val  = parseFloat(m[3]);
+    if (!isNaN(val) && !(name in result.params))
+      result.params[name] = [val, unit];
+  }
+
+  // Tab-format temperature fallback
+  if (result.tempK !== null && !("temperature [K]" in result.params))
+    result.params["temperature [K]"] = [result.tempK, "K"];
+
+  return Object.keys(result.params).length ? result : null;
+}
+
+function storeParam(params, rawName, rawUnit, rawVal) {
+  const key = rawName.toLowerCase().replace(/[-_ ]/g, "");
+  const aliases = Object.keys(PARAM_MAP).sort((a, b) => b.length - a.length);
+  for (const alias of aliases) {
+    if (alias.replace(/_/g, "") === key) {
+      const [canonical, unit] = PARAM_MAP[alias];
+      const val = parseFloat(rawVal);
+      if (!isNaN(val)) params[canonical] = [val, unit || rawUnit];
+      return;
+    }
+  }
+}
+
+function allParams(sims) {
+  const found = new Set();
+  for (const s of sims) Object.keys(s.params).forEach(p => found.add(p));
+  const solar  = CANONICAL_ORDER.filter(p => found.has(p));
+  const extras = [...found].filter(p => !CANONICAL_ORDER.includes(p)).sort();
+  return [...extras, ...solar];
+}
+
+function getUnit(param, sims) {
+  for (const s of sims)
+    if (s.params[param]) return s.params[param][1];
+  return "";
+}
+
+// ─────────────────────────────────────────────
+//  Excel export (SheetJS)
+// ─────────────────────────────────────────────
+
+function exportExcel(allSims) {
+  const params  = allParams(allSims);
+  const headers = ["File", "Sim #", ...params];
+  const units   = ["", "", ...params.map(p => getUnit(p, allSims) || "—")];
+
+  const now = new Date();
+  const ts  = now.toISOString().slice(0, 16).replace("T", " ");
+
+  // Build rows: title, metadata, headers, units, data
+  const rows = [
+    [`SCAPS IV Results`],
+    [`Generated: ${ts} — ${allSims.length} simulations`],
+    headers,
+    units,
+    ...allSims.map(s => [
+      s.filename,
+      s.simNum,
+      ...params.map(p => {
+        if (!s.params[p]) return "—";
+        return parseFloat(s.params[p][0].toFixed(4));
+      })
+    ])
+  ];
+
+  const ws = XLSX.utils.aoa_to_sheet(rows);
+
+  // Merge title and metadata across all columns
+  const lastCol = XLSX.utils.encode_col(headers.length - 1);
+  ws["!merges"] = [
+    { s: { r: 0, c: 0 }, e: { r: 0, c: headers.length - 1 } },
+    { s: { r: 1, c: 0 }, e: { r: 1, c: headers.length - 1 } },
+  ];
+
+  // Number format for data rows
+  for (let r = 4; r < rows.length; r++) {
+    for (let c = 2; c < headers.length; c++) {
+      const addr = XLSX.utils.encode_cell({ r, c });
+      if (ws[addr] && typeof ws[addr].v === "number")
+        ws[addr].z = "0.0000";
+    }
+  }
+
+  // Column widths
+  ws["!cols"] = [
+    { wch: 24 }, { wch: 7 },
+    ...params.map(() => ({ wch: 14 }))
+  ];
+
+  // Freeze panes below header rows
+  ws["!freeze"] = { xSplit: 2, ySplit: 4 };
+
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Results");
+
+  const stamp = now.toISOString().slice(0,19).replace(/[-T:]/g, "").slice(0,15);
+  XLSX.writeFile(wb, `scaps_results_${stamp}.xlsx`);
+}
+
+// ─────────────────────────────────────────────
+//  UI logic
+// ─────────────────────────────────────────────
+
+const dropZone   = document.getElementById("dropZone");
+const fileInput  = document.getElementById("fileInput");
+const fileList   = document.getElementById("fileList");
+const convertBtn = document.getElementById("convertBtn");
+const statusEl   = document.getElementById("status");
+
+let selectedFiles = [];
+
+function fmtBytes(b) {
+  if (b < 1024) return b + " B";
+  if (b < 1048576) return (b/1024).toFixed(1) + " KB";
+  return (b/1048576).toFixed(1) + " MB";
+}
+
+function renderFiles() {
+  fileList.innerHTML = "";
+  selectedFiles.forEach((f, i) => {
+    const el = document.createElement("div");
+    el.className = "file-item";
+    el.innerHTML = `
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/>
+      </svg>
+      <span class="file-name">${f.name}</span>
+      <span class="file-size">${fmtBytes(f.size)}</span>
+      <button class="remove-btn" data-idx="${i}">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>`;
+    fileList.appendChild(el);
   });
+  fileList.querySelectorAll(".remove-btn").forEach(btn =>
+    btn.addEventListener("click", () => {
+      selectedFiles.splice(+btn.dataset.idx, 1);
+      renderFiles(); updateBtn();
+    })
+  );
+}
+
+function updateBtn() {
+  convertBtn.disabled = !selectedFiles.length;
+  statusEl.className = "status";
+}
+
+function addFiles(newFiles) {
+  const existing = new Set(selectedFiles.map(f => f.name + f.size));
+  for (const f of newFiles)
+    if (!existing.has(f.name + f.size)) selectedFiles.push(f);
+  renderFiles(); updateBtn();
+}
+
+dropZone.addEventListener("dragover",  e => { e.preventDefault(); dropZone.classList.add("drag-over"); });
+dropZone.addEventListener("dragleave", () => dropZone.classList.remove("drag-over"));
+dropZone.addEventListener("drop", e => {
+  e.preventDefault(); dropZone.classList.remove("drag-over");
+  addFiles([...e.dataTransfer.files]);
+});
+fileInput.addEventListener("change", () => {
+  addFiles([...fileInput.files]); fileInput.value = "";
+});
+
+function readFileAsText(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload  = e => resolve(e.target.result);
+    reader.onerror = () => reject(new Error("Could not read " + file.name));
+    reader.readAsText(file, "utf-8");
+  });
+}
+
+convertBtn.addEventListener("click", async () => {
+  if (!selectedFiles.length) return;
+  statusEl.className = "status";
+  convertBtn.disabled = true;
+  convertBtn.innerHTML = '<div class="spinner"></div> Processing…';
+
+  try {
+    const allSims = [];
+    for (const file of selectedFiles) {
+      const text = await readFileAsText(file);
+      const sims = parseIvText(file.name, text);
+      allSims.push(...sims);
+    }
+
+    if (!allSims.length) {
+      statusEl.className = "status error";
+      statusEl.textContent = "No simulation data found in the uploaded files.";
+      return;
+    }
+
+    exportExcel(allSims);
+    statusEl.className = "status success";
+    statusEl.textContent = `Done! ${allSims.length} simulation(s) from ${selectedFiles.length} file(s) exported.`;
+  } catch (err) {
+    statusEl.className = "status error";
+    statusEl.textContent = "Error: " + err.message;
+  } finally {
+    convertBtn.disabled = false;
+    convertBtn.innerHTML = `
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/>
+        <line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+        <polyline points="10 9 9 9 8 9"/>
+      </svg>
+      Convert to Excel`;
+  }
+});
 </script>
 </body>
 </html>
