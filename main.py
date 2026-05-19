@@ -37,7 +37,11 @@ PARAM_MAP = {
     "jmpp":  ("Jmpp", "mA/cm²"),
 }
 
+# Solar cell output params — always shown last in a fixed order
 CANONICAL_ORDER = ["Voc", "Jsc", "FF", "PCE", "Vmpp", "Jmpp"]
+
+# Matches any "name [unit]:   value" or "layer>>param[unit]:  value" line
+_EXTRA_RE = re.compile(r"^(.+?)\s*\[([^\]]+)\]\s*:\s*([\d.eE+\-]+)")
 
 
 # ── Parser ──────────────────────────────────────────────────────────────────
@@ -137,6 +141,25 @@ def _parse_block(filename: str, lines: list[str], default_num: int) -> dict | No
                 raw_unit = parts[2].strip() if len(parts) > 2 else ""
                 _store_param(result["params"], raw_name, raw_unit, raw_val)
 
+    # Second pass: extract ALL colon-separated "name[unit]: value" parameters
+    for line in lines:
+        m = _EXTRA_RE.match(line.strip())
+        if not m:
+            continue
+        name = m.group(1).strip()
+        unit = m.group(2).strip()
+        try:
+            val = float(m.group(3))
+        except ValueError:
+            continue
+        # Skip params already captured by the solar-cell-params section
+        if name not in result["params"]:
+            result["params"].setdefault(name, (val, unit))
+
+    # Surface tab-format temperature if not already found via colon format
+    if result["temp_K"] is not None:
+        result["params"].setdefault("temperature [K]", (result["temp_K"], "K"))
+
     return result if result["params"] else None
 
 
@@ -175,7 +198,9 @@ def _all_params(sims: list[dict]) -> list[str]:
     found = set()
     for s in sims:
         found.update(s["params"].keys())
-    return [p for p in CANONICAL_ORDER if p in found] + sorted(found - set(CANONICAL_ORDER))
+    solar  = [p for p in CANONICAL_ORDER if p in found]
+    extras = sorted(found - set(CANONICAL_ORDER))   # all auto-discovered params
+    return extras + solar                            # input params first, results last
 
 
 # ── Excel styles ─────────────────────────────────────────────────────────────
