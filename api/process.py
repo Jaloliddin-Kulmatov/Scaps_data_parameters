@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import re
 import io
 from datetime import datetime
@@ -247,3 +249,6 @@ async def process_files(files: list[UploadFile] = File(...)):
         media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         headers={"Content-Disposition": f'attachment; filename="scaps_results_{timestamp}.xlsx"'},
     )
+
+# Vercel passes the full URL path to the ASGI app, so register both
+app.add_api_route("/api/process", process_files, methods=["POST"])
